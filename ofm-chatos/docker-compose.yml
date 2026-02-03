@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:14-alpine
+    container_name: ofm_chatos_db
+    environment:
+      POSTGRES_DB: ofm_chatos
+      POSTGRES_USER: ofmuser
+      POSTGRES_PASSWORD: change_this_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - ofm_network
+    restart: unless-stopped
+
+  # Backend API
+  backend:
+    build: ./backend
+    container_name: ofm_chatos_backend
+    environment:
+      DATABASE_URL: postgresql://ofmuser:change_this_password@postgres:5432/ofm_chatos
+      JWT_SECRET: your-super-secret-jwt-key-here
+      PORT: 3000
+      NODE_ENV: production
+    ports:
+      - "3000:3000"
+    depends_on:
+      - postgres
+    networks:
+      - ofm_network
+    restart: unless-stopped
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+
+  # Frontend (Nginx)
+  frontend:
+    image: nginx:alpine
+    container_name: ofm_chatos_frontend
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./frontend:/usr/share/nginx/html
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - backend
+    networks:
+      - ofm_network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  ofm_network:
+    driver: bridge

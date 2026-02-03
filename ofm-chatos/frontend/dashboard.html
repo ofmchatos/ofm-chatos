@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - OFM Chat OS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        body {
+            background: #0a0a1a;
+            color: #ffffff;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+        }
+        
+        .stat-card {
+            background: rgba(15, 15, 30, 0.8);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            border-color: rgba(99, 102, 241, 0.4);
+            transform: translateY(-2px);
+        }
+        
+        .sidebar-link {
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-link:hover, .sidebar-link.active {
+            background: rgba(139, 92, 246, 0.2);
+            border-left: 3px solid #8b5cf6;
+        }
+        
+        .online-dot {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-gray-900/95 border-r border-gray-800 flex flex-col">
+            <!-- Logo -->
+            <div class="p-6 border-b border-gray-800">
+                <div class="flex items-center space-x-2">
+                    <div class="w-10 h-10 rounded-lg gradient-bg flex items-center justify-center">
+                        <i class="fas fa-comments text-white text-xl"></i>
+                    </div>
+                    <span class="text-xl font-bold">OFM Chat OS</span>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+                <a href="#" onclick="showSection('overview')" class="sidebar-link active flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-300 hover:text-white">
+                    <i class="fas fa-home w-5"></i>
+                    <span>Overview</span>
+                </a>
+                <a href="#" onclick="showSection('chatters')" class="sidebar-link flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-300 hover:text-white">
+                    <i class="fas fa-users w-5"></i>
+                    <span>Chatters</span>
+                </a>
+                <a href="#" onclick="showSection('creators')" class="sidebar-link flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-300 hover:text-white">
+                    <i class="fas fa-star w-5"></i>
+                    <span>Creators</span>
+                </a>
+                <a href="#" onclick="showSection('analytics')" class="sidebar-link flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-300 hover:text-white">
+                    <i class="fas fa-chart-line w-5"></i>
+                    <span>Analytics</span>
+                </a>
+                <a href="#" onclick="showSection('messages')" class="sidebar-link flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-300 hover:text-white">
+                    <i class="fas fa-comments w-5"></i>
+                    <span>Messages</span>
+                    <span class="ml-auto bg-purple-600 text-xs px-2 py-1 rounded-full">24</span>
+                </a>
+                <a href="#" onclick="showSection('ppv')" class="sidebar-link flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-300 hover:text-white">
+                    <i class="fas fa-video w-5"></i>
+                    <span>PPV Manager</span>
+                </a>
+                <a href="#" onclick="showSection('scripts')" class="sidebar-link flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-300 hover:text-white">
+                    <i class="fas fa-file-alt w-5"></i>
+                    <span>Scripts</span>
+                </a>
+                <a href="#" onclick="showSection('settings')" class="sidebar-link flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-300 hover:text-white">
+                    <i class="fas fa-cog w-5"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+
+            <!-- User Profile -->
+            <div class="p-4 border-t border-gray-800">
+                <div class="flex items-center space-x-3 px-4 py-3 rounded-lg bg-gray-800/50">
+                    <div class="w-10 h-10 rounded-full gradient-bg flex items-center justify-center">
+                        <i class="fas fa-user text-white"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="font-semibold text-sm" id="userName">Admin User</div>
+                        <div class="text-xs text-gray-400" id="userRole">Agency Owner</div>
+                    </div>
+                    <button onclick="logout()" class="text-gray-400 hover:text-red-400">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto">
+            <!-- Header -->
+            <header class="bg-gray-900/95 border-b border-gray-800 px-8 py-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-2xl font-bold" id="pageTitle">Dashboard Overview</h1>
+                        <p class="text-gray-400 text-sm">Welcome back! Here's what's happening today.</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2 px-4 py-2 rounded-lg bg-green-900/30 border border-green-500/50">
+                            <div class="w-2 h-2 rounded-full bg-green-400 online-dot"></div>
+                            <span class="text-green-400 text-sm font-semibold">System Online</span>
+                        </div>
+                        <button class="relative p-2 text-gray-400 hover:text-white">
+                            <i class="fas fa-bell text-xl"></i>
+                            <span class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Sections -->
+            <div class="p-8">
+                <!-- Overview Section -->
+                <div id="overviewSection" class="section-content">
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <!-- Total Revenue -->
+                        <div class="stat-card p-6 rounded-xl">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="w-12 h-12 rounded-lg bg-blue-500/20 flex items-center justify-center">
+                                    <i class="fas fa-dollar-sign text-blue-400 text-xl"></i>
+                                </div>
+                                <span class="text-green-400 text-sm font-semibold">+23.4%</span>
+                            </div>
+                            <div class="text-gray-400 text-sm mb-2">Total Revenue</div>
+                            <div class="text-3xl font-bold">$124.5K</div>
+                            <div class="text-xs text-gray-500 mt-2">Last 30 days</div>
+                        </div>
+
+                        <!-- Conversion Rate -->
+                        <div class="stat-card p-6 rounded-xl">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="w-12 h-12 rounded-lg bg-purple-500/20 flex items-center justify-center">
+                                    <i class="fas fa-chart-line text-purple-400 text-xl"></i>
+                                </div>
+                                <span class="text-green-400 text-sm font-semibold">+8.1%</span>
+                            </div>
+                            <div class="text-gray-400 text-sm mb-2">Conversion Rate</div>
+                            <div class="text-3xl font-bold">34.2%</div>
+                            <div class="text-xs text-gray-500 mt-2">Average per chatter</div>
+                        </div>
+
+                        <!-- Active Chats -->
+                        <div class="stat-card p-6 rounded-xl">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="w-12 h-12 rounded-lg bg-green-500/20 flex items-center justify-center">
+                                    <i class="fas fa-comments text-green-400 text-xl"></i>
+                                </div>
+                                <span class="text-green-400 text-sm font-semibold">+5.2%</span>
+                            </div>
+                            <div class="text-gray-400 text-sm mb-2">Active Chats</div>
+                            <div class="text-3xl font-bold">147</div>
+                            <div class="text-xs text-gray-500 mt-2">Right now</div>
+                        </div>
+
+                        <!-- PPV Sales -->
+                        <div class="stat-card p-6 rounded-xl">
+                            <div class="flex items-start justify-between mb-4">
+                                <div class="w-12 h-12 rounded-lg bg-yellow-500/20 flex items-center justify-center">
+                                    <i class="fas fa-video text-yellow-400 text-xl"></i>
+                                </div>
+                                <span class="text-green-400 text-sm font-semibold">+18.7%</span>
+                            </div>
+                            <div class="text-gray-400 text-sm mb-2">PPV Sales</div>
+                            <div class="text-3xl font-bold">$42.3K</div>
+                            <div class="text-xs text-gray-500 mt-2">This month</div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                        <!-- Revenue Chart -->
+                        <div class="stat-card p-6 rounded-xl">
+                            <h3 class="text-lg font-semibold mb-4">Revenue Trend</h3>
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+
+                        <!-- Chatter Performance -->
+                        <div class="stat-card p-6 rounded-xl">
+                            <h3 class="text-lg font-semibold mb-4">Top Chatters</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 rounded-full bg-purple-600 flex items-center justify-center">
+                                            <span class="font-bold">JD</span>
+                                        </div>
+                                        <div>
+                                            <div class="font-semibold">Jessica Davis</div>
+                                            <div class="text-xs text-gray-400">142 conversations</div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="font-bold text-green-400">$18.2K</div>
+                                        <div class="text-xs text-gray-400">38.5% conv</div>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center">
+                                            <span class="font-bold">MS</span>
+                                        </div>
+                                        <div>
+                                            <div class="font-semibold">Mike Smith</div>
+                                            <div class="text-xs text-gray-400">128 conversations</div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="font-bold text-green-400">$15.8K</div>
+                                        <div class="text-xs text-gray-400">35.2% conv</div>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 rounded-full bg-green-600 flex items-center justify-center">
+                                            <span class="font-bold">SJ</span>
+                                        </div>
+                                        <div>
+                                            <div class="font-semibold">Sarah Johnson</div>
+                                            <div class="text-xs text-gray-400">115 conversations</div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="font-bold text-green-400">$14.1K</div>
+                                        <div class="text-xs text-gray-400">32.8% conv</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="stat-card p-6 rounded-xl">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold">Recent Activity</h3>
+                            <button class="text-purple-400 hover:text-purple-300 text-sm font-semibold">View All</button>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="flex items-start space-x-4 pb-4 border-b border-gray-800">
+                                <div class="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-dollar-sign text-green-400"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center justify-between">
+                                        <div class="font-semibold">PPV Sale - $250</div>
+                                        <div class="text-xs text-gray-500">2 min ago</div>
+                                    </div>
+                                    <div class="text-sm text-gray-400">Jessica sold premium content to @user_4829</div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start space-x-4 pb-4 border-b border-gray-800">
+                                <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-user-plus text-blue-400"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center justify-between">
+                                        <div class="font-semibold">New Subscriber</div>
+                                        <div class="text-xs text-gray-500">15 min ago</div>
+                                    </div>
+                                    <div class="text-sm text-gray-400">@bella_rose gained a new subscriber ($19.99/mo)</div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start space-x-4">
+                                <div class="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-chart-line text-purple-400"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center justify-between">
+                                        <div class="font-semibold">Conversion Milestone</div>
+                                        <div class="text-xs text-gray-500">1 hour ago</div>
+                                    </div>
+                                    <div class="text-sm text-gray-400">Mike achieved 40% conversion rate this week!</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Other sections (hidden by default) -->
+                <div id="chattersSection" class="section-content hidden">
+                    <div class="stat-card p-6 rounded-xl">
+                        <h3 class="text-2xl font-bold mb-6">Chatter Management</h3>
+                        <p class="text-gray-400">Manage your chat team, assign creators, and track performance.</p>
+                        <div class="mt-6">
+                            <button class="px-6 py-3 rounded-lg gradient-bg font-semibold">
+                                <i class="fas fa-plus mr-2"></i>Add New Chatter
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="creatorsSection" class="section-content hidden">
+                    <div class="stat-card p-6 rounded-xl">
+                        <h3 class="text-2xl font-bold mb-6">Creator Accounts</h3>
+                        <p class="text-gray-400">Link and manage OnlyFans, Fanvue, and Fansly accounts.</p>
+                        <div class="mt-6">
+                            <button class="px-6 py-3 rounded-lg gradient-bg font-semibold">
+                                <i class="fas fa-link mr-2"></i>Connect New Creator
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="analyticsSection" class="section-content hidden">
+                    <div class="stat-card p-6 rounded-xl">
+                        <h3 class="text-2xl font-bold mb-6">Advanced Analytics</h3>
+                        <p class="text-gray-400">Deep dive into performance metrics, trends, and insights.</p>
+                    </div>
+                </div>
+
+                <div id="messagesSection" class="section-content hidden">
+                    <div class="stat-card p-6 rounded-xl">
+                        <h3 class="text-2xl font-bold mb-6">Unified Inbox</h3>
+                        <p class="text-gray-400">All creator conversations in one place with AI-powered suggestions.</p>
+                    </div>
+                </div>
+
+                <div id="ppvSection" class="section-content hidden">
+                    <div class="stat-card p-6 rounded-xl">
+                        <h3 class="text-2xl font-bold mb-6">PPV Content Manager</h3>
+                        <p class="text-gray-400">Upload, organize, and track pay-per-view content performance.</p>
+                    </div>
+                </div>
+
+                <div id="scriptsSection" class="section-content hidden">
+                    <div class="stat-card p-6 rounded-xl">
+                        <h3 class="text-2xl font-bold mb-6">Scripts & Personas</h3>
+                        <p class="text-gray-400">Create and manage conversation scripts to maintain consistent brand voice.</p>
+                    </div>
+                </div>
+
+                <div id="settingsSection" class="section-content hidden">
+                    <div class="stat-card p-6 rounded-xl">
+                        <h3 class="text-2xl font-bold mb-6">Settings</h3>
+                        <p class="text-gray-400">Configure your agency settings, integrations, and preferences.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Load user data
+        window.onload = function() {
+            const user = JSON.parse(localStorage.getItem('ofm_user') || '{}');
+            if (user.name) {
+                document.getElementById('userName').textContent = user.name;
+            }
+            if (user.role) {
+                document.getElementById('userRole').textContent = user.role.charAt(0).toUpperCase() + user.role.slice(1);
+            }
+
+            // Initialize charts
+            initCharts();
+        };
+
+        // Section navigation
+        function showSection(section) {
+            // Hide all sections
+            document.querySelectorAll('.section-content').forEach(s => s.classList.add('hidden'));
+            
+            // Remove active class from all links
+            document.querySelectorAll('.sidebar-link').forEach(link => link.classList.remove('active'));
+            
+            // Show selected section
+            document.getElementById(section + 'Section').classList.remove('hidden');
+            
+            // Update page title
+            const titles = {
+                'overview': 'Dashboard Overview',
+                'chatters': 'Chatter Management',
+                'creators': 'Creator Accounts',
+                'analytics': 'Advanced Analytics',
+                'messages': 'Unified Inbox',
+                'ppv': 'PPV Content Manager',
+                'scripts': 'Scripts & Personas',
+                'settings': 'Settings'
+            };
+            document.getElementById('pageTitle').textContent = titles[section];
+            
+            // Add active class to clicked link
+            event.target.closest('.sidebar-link').classList.add('active');
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('ofm_token');
+                localStorage.removeItem('ofm_user');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Initialize charts
+        function initCharts() {
+            const ctx = document.getElementById('revenueChart');
+            if (ctx) {
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                        datasets: [{
+                            label: 'Revenue',
+                            data: [65000, 72000, 81000, 89000, 105000, 124500],
+                            borderColor: '#8b5cf6',
+                            backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                ticks: {
+                                    color: '#9ca3af',
+                                    callback: function(value) {
+                                        return '$' + (value / 1000) + 'K';
+                                    }
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#9ca3af'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Check authentication
+        if (!localStorage.getItem('ofm_token')) {
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>
